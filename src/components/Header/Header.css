@@ -82,6 +82,7 @@
   line-height: 1;
   text-transform: capitalize;
 }
+.header__email { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: 13px; }
 
 /* Mobile */
 @media (max-width: 768px) {

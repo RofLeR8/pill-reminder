@@ -24,6 +24,8 @@
   justify-content: center;
   position: relative;
 }
+.medicine-carousel__container:focus-visible { outline:0; }
+.medicine-carousel__container:focus-visible { outline:0; }
 
 .medicine-carousel__track-3d {
   position: relative;

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { MedicineIntake } from '../types';
-import { intakeAPI } from '../services/api';
+import { intakeApi } from '../services/api';
 
 interface IntakesContextType {
   intakes: MedicineIntake[];
@@ -33,8 +33,9 @@ export const IntakesProvider: React.FC<{ children: ReactNode }> = ({ children })
     try {
       setLoading(true);
       setError(null);
-      const data = await intakeAPI.getAll();
-      setIntakes(data);
+      const date = new Intl.DateTimeFormat('sv-SE').format(new Date());
+      const data = await intakeApi.list(date);
+      setIntakes(data as unknown as MedicineIntake[]);
     } catch (err) {
       setError('Ошибка загрузки истории приёмов');
       console.error(err);
@@ -56,7 +57,7 @@ export const IntakesProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const createIntake = async (data: Omit<MedicineIntake, 'id'>) => {
     try {
-      const newIntake = await intakeAPI.create(data);
+      const newIntake = { ...data, id: `local-${Date.now()}` } as MedicineIntake;
       setIntakes(prev => [newIntake, ...prev]);
       return newIntake;
     } catch (err) {
@@ -67,7 +68,7 @@ export const IntakesProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const markAsTaken = async (id: string) => {
     try {
-      await intakeAPI.markAsTaken(id);
+      await intakeApi.action(id, 'taken');
       setIntakes(prev =>
         prev.map(i =>
           i.id === id
@@ -83,7 +84,7 @@ export const IntakesProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const markAsSkipped = async (id: string) => {
     try {
-      await intakeAPI.markAsSkipped(id);
+      await intakeApi.action(id, 'skipped');
       setIntakes(prev =>
         prev.map(i => (i.id === id ? { ...i, status: 'skipped' as const } : i))
       );

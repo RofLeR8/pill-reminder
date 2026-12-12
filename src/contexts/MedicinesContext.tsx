@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { Medicine } from '../types';
-import { medicineAPI } from '../services/api';
+import { medicineApi } from '../services/api';
 
 interface MedicinesContextType {
   medicines: Medicine[];
@@ -27,8 +27,8 @@ export const MedicinesProvider: React.FC<{ children: ReactNode }> = ({ children 
     try {
       setLoading(true);
       setError(null);
-      const data = await medicineAPI.getAll();
-      setMedicines(data);
+      const data = await medicineApi.list();
+      setMedicines(data as unknown as Medicine[]);
     } catch (err) {
       setError('Ошибка загрузки лекарств');
       console.error(err);
@@ -43,7 +43,7 @@ export const MedicinesProvider: React.FC<{ children: ReactNode }> = ({ children 
 
   const createMedicine = async (data: Omit<Medicine, 'id' | 'createdAt' | 'updatedAt'>) => {
     try {
-      const newMedicine = await medicineAPI.create(data);
+      const newMedicine = await medicineApi.create(data as never) as unknown as Medicine;
       setMedicines(prev => [newMedicine, ...prev]);
       return newMedicine;
     } catch (err) {
@@ -54,7 +54,7 @@ export const MedicinesProvider: React.FC<{ children: ReactNode }> = ({ children 
 
   const updateMedicine = async (id: string, data: Partial<Medicine>) => {
     try {
-      const updated = await medicineAPI.update(id, data);
+      const updated = await medicineApi.update(id, data as never) as unknown as Medicine;
       if (updated) {
         setMedicines(prev => prev.map(m => m.id === id ? updated : m));
       }
@@ -67,7 +67,7 @@ export const MedicinesProvider: React.FC<{ children: ReactNode }> = ({ children 
 
   const deleteMedicine = async (id: string) => {
     try {
-      await medicineAPI.delete(id);
+      await medicineApi.archive(id);
       setMedicines(prev => prev.filter(m => m.id !== id));
     } catch (err) {
       setError('Ошибка удаления лекарства');

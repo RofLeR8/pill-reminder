@@ -1,16 +1,23 @@
 import React from 'react';
 import type { Medicine } from '../../types';
+import type { Intake } from '../../services/api';
+import { Check, ChevronDown } from 'lucide-react';
 import './MedicineCard.css';
 
 interface MedicineCardProps {
   medicine: Medicine;
-  onTaken: () => void;
+  onTaken?: () => void;
   onDetails: () => void;
+  intake?: Intake;
+  onSecondaryAction?: (intake: Intake, action: 'skip' | 'postpone') => void;
 }
 
 export const MedicineCard: React.FC<MedicineCardProps> = ({
   medicine,
   onDetails,
+  onTaken,
+  intake,
+  onSecondaryAction,
 }) => {
   const getNextTime = () => {
     const now = new Date();
@@ -28,14 +35,15 @@ export const MedicineCard: React.FC<MedicineCardProps> = ({
   };
 
   return (
-    <div className="medicine-card" style={{ '--medicine-color': medicine.color } as React.CSSProperties}>
+      <div className="medicine-card" style={{ '--medicine-color': medicine.color } as React.CSSProperties}>
       <div className="medicine-card__header">
         <div className="medicine-card__next-time">
-          <span className="medicine-card__next-label">Следующий прием</span>
-          <div className="medicine-card__time">{getNextTime()}</div>
+          <span className="medicine-card__next-label">{intake ? 'Приём сегодня' : 'Следующий приём'}</span>
+          <div className="medicine-card__time">{intake ? new Date(intake.scheduledTime).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : getNextTime()}</div>
         </div>
+        {intake && <div className={`medicine-card__status medicine-card__status--${intake.status}`}>{({pending:'Ожидает',taken:'Принято',skipped:'Пропущено',unconfirmed:'Не подтверждено'})[intake.status]}</div>}
         <div className="medicine-card__dosage">
-          {medicine.dosage} {medicine.dosageUnit}
+          {medicine.dosage ? `${medicine.dosage} ${medicine.dosageUnit ?? ''}` : `${medicine.quantity} ${medicine.quantityUnit}`}
         </div>
       </div>
 
@@ -48,15 +56,13 @@ export const MedicineCard: React.FC<MedicineCardProps> = ({
         </div>
         
         <h2 className="medicine-card__name">{medicine.name}</h2>
-        <p className="medicine-card__description">{medicine.description}</p>
+        <p className="medicine-card__description">{medicine.description || medicine.instruction || `${medicine.quantity} ${medicine.quantityUnit} за приём`}</p>
       </div>
 
       <div className="medicine-card__footer">
         <div className="medicine-card__info">
-          <div className="medicine-card__quantity">
-            {medicine.quantity} {medicine.quantityUnit}
-          </div>
-          <div className="medicine-card__instruction">{medicine.instruction}</div>
+          <div className="medicine-card__quantity">{medicine.times.join(' · ') || 'Время не задано'}</div>
+          <div className="medicine-card__instruction">{medicine.frequency === 'daily' ? 'Каждый день' : 'По выбранным дням'}</div>
         </div>
         <button className="medicine-card__details" onClick={onDetails}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -67,6 +73,7 @@ export const MedicineCard: React.FC<MedicineCardProps> = ({
           Подробнее
         </button>
       </div>
+      {intake?.status === 'pending' && onTaken && <div className="medicine-card__actions"><button className="medicine-card__take" onClick={onTaken}><Check size={19}/> Принял(а)</button><div className="medicine-card__more-wrap"><button className="medicine-card__more" aria-label="Дополнительные действия" onClick={(event) => event.currentTarget.nextElementSibling?.classList.toggle('medicine-card__quick-actions--open')}><ChevronDown size={20}/></button><div className="medicine-card__quick-actions"><button onClick={() => onSecondaryAction?.(intake, 'skip')}>Пропустить</button><button onClick={() => onSecondaryAction?.(intake, 'postpone')}>Отложить</button></div></div></div>}
     </div>
   );
 };

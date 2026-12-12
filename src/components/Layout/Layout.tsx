@@ -3,13 +3,15 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Header } from '../Header/Header';
 import { Drawer } from '../Drawer/Drawer';
 import { ProfilePopover } from '../ProfilePopover/ProfilePopover';
+import type { User } from '../../services/api';
 import './Layout.css';
 
-export const Layout: React.FC = () => {
+export const Layout: React.FC<{ user: User; onLogout: () => void }> = ({ user, onLogout }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const profileButtonRef = React.useRef<HTMLButtonElement>(null);
 
   const handleNavigate = (page: string) => {
     switch (page) {
@@ -20,16 +22,16 @@ export const Layout: React.FC = () => {
         navigate('/medicines');
         break;
       case 'schedule':
-        navigate('/schedule');
+        navigate('/');
         break;
       case 'history':
         navigate('/history');
         break;
       case 'reminders':
-        navigate('/reminders');
+        navigate('/settings');
         break;
       case 'statistics':
-        navigate('/statistics');
+        navigate('/history');
         break;
       case 'export':
         // TODO: Реализовать экспорт
@@ -43,14 +45,13 @@ export const Layout: React.FC = () => {
         console.log('Help');
         break;
       case 'profile-settings':
-        navigate('/profile');
+        navigate('/settings');
         break;
       case 'app-settings':
         navigate('/settings');
         break;
       case 'logout':
-        // TODO: Реализовать выход
-        console.log('Logout');
+        onLogout();
         break;
       default:
         break;
@@ -72,6 +73,8 @@ export const Layout: React.FC = () => {
   return (
     <div className="layout">
       <Header
+        email={user.email}
+        profileButtonRef={profileButtonRef}
         onMenuClick={() => setIsDrawerOpen(true)}
         onProfileClick={() => setIsProfileOpen(!isProfileOpen)}
         hasNotification={true}
@@ -92,6 +95,7 @@ export const Layout: React.FC = () => {
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         onNavigate={handleNavigate}
+        anchorRef={profileButtonRef}
       />
     </div>
   );

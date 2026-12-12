@@ -6,11 +6,15 @@ import './ActionPanel.css';
 interface ActionPanelProps {
   onTaken: () => void;
   onSecondaryAction: (action: 'skip' | 'postpone') => void;
+  disabled?: boolean;
+  hasPending?: boolean;
 }
 
 export const ActionPanel: React.FC<ActionPanelProps> = ({
   onTaken,
   onSecondaryAction,
+  disabled = false,
+  hasPending = true,
 }) => {
   const [showActions, setShowActions] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -22,6 +26,7 @@ export const ActionPanel: React.FC<ActionPanelProps> = ({
         size="lg"
         icon={<Check size={24} />}
         onClick={onTaken}
+        disabled={disabled || !hasPending}
         className="action-panel__primary"
       >
         Принял(а)
@@ -31,6 +36,7 @@ export const ActionPanel: React.FC<ActionPanelProps> = ({
         <button
           className="action-panel__dropdown-btn"
           onClick={() => setShowActions(!showActions)}
+          disabled={disabled || !hasPending}
           aria-label="Дополнительные действия"
         >
           <ChevronDown size={24} />

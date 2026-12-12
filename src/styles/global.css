@@ -161,10 +161,3 @@ input:focus, textarea:focus, select:focus {
 }
 
 /* Темная тема */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #1A1A1A;
-    --color-text-primary: #F5F5F5;
-    --color-text-secondary: #A0A0A0;
-  }
-}

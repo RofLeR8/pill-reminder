@@ -4,6 +4,7 @@
   padding: var(--spacing-lg);
   margin: 0 var(--spacing-md) var(--spacing-md);
 }
+.action-panel__primary { min-height:56px; }
 
 .action-panel__primary {
   flex: 1;

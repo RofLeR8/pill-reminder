@@ -6,7 +6,7 @@ interface ProfilePopoverProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigate: (page: string) => void;
-  anchorRef?: React.RefObject<HTMLElement>;
+  anchorRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 export const ProfilePopover: React.FC<ProfilePopoverProps> = ({

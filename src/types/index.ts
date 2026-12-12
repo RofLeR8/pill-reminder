@@ -3,15 +3,15 @@ export interface Medicine {
   id: string;
   name: string;
   description: string;
-  dosage: number;
-  dosageUnit: 'мг' | 'мл' | 'г' | 'мкг';
+  dosage: number | null;
+  dosageUnit: string | null;
   quantity: number;
   quantityUnit: 'таблетка' | 'капсула' | 'мл' | 'доза' | 'шт';
   instruction: string;
   color: string;
   imageUrl?: string;
   times: string[]; // массив времён приёма в формате "HH:MM"
-  frequency: 'Каждый день' | 'По определённым дням' | 'По необходимости';
+  frequency: 'daily' | 'selected_days';
   reminderBefore: number; // минут до приёма
   isActive: boolean;
   createdAt: string;
@@ -31,6 +31,8 @@ export interface Medicine {
   
   // Расписание (расширенное)
   specificDays?: number[]; // Дни недели [0-6] если frequency = 'По определённым дням'
+  startDate: string;
+  endDate: string | null;
   duration?: {
     startDate: string; // Дата начала приёма
     endDate?: string; // Дата окончания (опционально)

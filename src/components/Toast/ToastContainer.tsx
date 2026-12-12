@@ -1,6 +1,7 @@
 import React from 'react';
 import { useToast } from '../../contexts/ToastContext';
 import './ToastContainer.css';
+import './ToastContainer.css';
 import { CheckCircle, XCircle, Info, AlertTriangle, X } from 'lucide-react';
 
 export const ToastContainer: React.FC = () => {

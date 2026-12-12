@@ -107,7 +107,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             onClick={() => handleNavigate('statistics')}
           >
             <BarChart3 size={20} />
-            <span>Статистика</span>
+            <span>Статистика приёмов</span>
           </button>
 
           <div className="drawer__divider" />

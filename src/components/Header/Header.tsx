@@ -1,17 +1,21 @@
+import { Clock, Menu, User } from 'lucide-react';
 import React from 'react';
 import './Header.css';
-import { Clock, Menu, User } from 'lucide-react';
 
 interface HeaderProps {
   onMenuClick: () => void;
   onProfileClick: () => void;
   hasNotification?: boolean;
+  email?: string;
+  profileButtonRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onMenuClick,
   onProfileClick,
   hasNotification = false,
+  email,
+  profileButtonRef,
 }) => {
   const [currentTime, setCurrentTime] = React.useState(new Date());
 
@@ -57,7 +61,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      <button className="header__button" onClick={onProfileClick}>
+      {email && <span className="header__email">{email}</span>}
+
+      <button ref={profileButtonRef} className="header__button" onClick={onProfileClick}>
         <User size={20} />
         <span>Профиль</span>
       </button>
